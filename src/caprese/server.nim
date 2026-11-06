@@ -33,6 +33,7 @@ var routesHostParamExists* {.compileTime.}: bool = false
 var streamBlockExists* {.compileTime.}: bool = false
 var responseCallExists* {.compileTime.}: bool = false
 var postExists* {.compileTime.}: bool = false
+var proxyExists* {.compileTime.}: bool = false
 var otherRequestMethodExists* {.compileTime.}: bool = false
 
 macro HttpTargetHeader(idEnumName, valListName, targetHeaders, body: untyped): untyped =
@@ -6234,6 +6235,8 @@ proc searchServerNode*(searchNode: NimNode) =
       eqIdent(n, "post") and searchNode.len >= 3:
       postExists = true
       # postExists is tentative and may be overriden by postRequestMethod config
+    if searchNode.kind == nnkCall and eqIdent(n, "proxy"):
+      proxyExists = true
     if (searchNode.kind == nnkCall or searchNode.kind == nnkCommand) and
       (eqIdent(n, "head") or eqIdent(n, "put") or eqIdent(n, "delete") or
       eqIdent(n, "connect") or eqIdent(n, "options") or eqIdent(n, "trace")) and
@@ -6322,11 +6325,12 @@ else:
         EV_SET(addr abortClient.ev, sockCtl.uint, EVFILT_READ, EV_ADD or EV_ENABLE, 0, 0, abortClientPtr)
       abortClientEvPtr = addr abortClient.ev
 
-      var proxyThread: Thread[ProxyParams]
-      var params: ProxyParams
-      params.abortCallback = proc() =
-        errorQuit "error: proxy dispatcher"
-      proxyManager(proxyThread, params)
+      when proxyExists:
+        var proxyThread: Thread[ProxyParams]
+        var params: ProxyParams
+        params.abortCallback = proc() =
+          errorQuit "error: proxy dispatcher"
+        proxyManager(proxyThread, params)
 
       when cfg.sslLib != SslLib.None:
         var fileWatcherThread: Thread[WrapperThreadArg]
@@ -6355,7 +6359,8 @@ else:
       when cfg.sslLib != SslLib.None:
         freeFileWatcher()
         joinThread(fileWatcherThread)
-      proxyThread.quitProxyManager()
+      when proxyExists:
+        proxyThread.quitProxyManager()
       stopTimeStampUpdater(true)
       abortClientPtr.deallocShared()
 
