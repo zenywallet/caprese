@@ -1155,6 +1155,7 @@ var curAppId {.compileTime.} = 0
 var curResId {.compileTime.} = 0
 var serverConfigStmt* {.compileTime.} = newStmtList()
 var serverStmt* {.compileTime.} = newStmtList()
+var onListenCompleteStmt* {.compileTime.} = newStmtList()
 var serverWorkerInitStmt {.compileTime.} = newStmtList()
 var serverWorkerMainStmt {.compileTime.} =
   nnkStmtList.newTree(
@@ -1586,6 +1587,8 @@ template addServer1*(bindAddress: string, port: uint16, reuse: bool, unix: bool,
 macro serverConfigMacro*(): untyped = serverConfigStmt
 
 macro serverMacro*(): untyped = serverStmt
+
+macro onListenCompleteMacro*(): untyped = onListenCompleteStmt
 
 macro serverWorkerInit*(): untyped = serverWorkerInitStmt
 
@@ -6310,6 +6313,7 @@ else:
     serverLib(cfg)
     showSrvCmdUsage()
     activeHeaderInit()
+    onListenCompleteMacro()
 
     template serverStartBody() =
       active = true
