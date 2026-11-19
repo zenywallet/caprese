@@ -329,8 +329,8 @@ template onRecv*(reqs: auto, body: untyped) = recvLoop(reqs, body)
 
 template onRecv*(reqs: auto, req: untyped, body: untyped) = recvLoop(reqs, req, body)
 
-macro onListenComplete*(body: untyped) =
-  onListenCompleteStmt.add body
+macro onListenComplete*(body: untyped): untyped =
+  discard onListenCompleteStmt.add body
 
 
 when isMainModule:
