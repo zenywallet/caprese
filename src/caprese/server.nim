@@ -5684,6 +5684,8 @@ template serverLib(cfg: Config) {.dirty.} =
         if clientConnectionCheckPos >= cfg.clientMax:
           clientConnectionCheckPos = 0
 
+  onListenCompleteMacro()
+
   createCertsTable()
   createCertsServerList()
   certsTable = unsafeAddr staticCertsTable
@@ -6313,7 +6315,6 @@ else:
     serverLib(cfg)
     showSrvCmdUsage()
     activeHeaderInit()
-    onListenCompleteMacro()
 
     template serverStartBody() =
       active = true
