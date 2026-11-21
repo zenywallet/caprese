@@ -1050,9 +1050,10 @@ template serverInitFreeClient() {.dirty.} =
       sock.close()
       client.recvCurSize = 0
       client.recvBufSize = 0
-      if not client.proxy.isNil:
-        client.proxy.shutdown()
-        client.proxy = nil
+      when proxyExists:
+        if not client.proxy.isNil:
+          client.proxy.shutdown()
+          client.proxy = nil
       if not client.recvBuf.isNil:
         deallocShared(cast[pointer](client.recvBuf))
         client.recvBuf = nil
