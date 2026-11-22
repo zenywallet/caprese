@@ -152,7 +152,8 @@ macro clientObjTypeMacro*(cfg: Config): untyped =
           ssl: SSL
           sslErr: int
           sslIdx: int
-        proxy: Proxy
+        when proxyExists:
+          proxy: Proxy
 
       Client* {.inject.} = ptr ClientObj
 
