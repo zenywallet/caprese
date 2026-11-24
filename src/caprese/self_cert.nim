@@ -39,10 +39,6 @@ proc generateCert() =
     if err == 0:
       raise newException(SelfCertError, "self certificate check error")
 
-  template checkErr(retFlag: bool) {.dirty.} =
-    if not retFlag:
-      raise newException(SelfCertError, "self certificate check error")
-
   checkErr BN_set_word(exp, RSA_F4)
   checkErr RSA_generate_key_ex(rsa, 2048, exp, nil)
   checkErr BN_pseudo_rand(big, 64, 0, 0)
