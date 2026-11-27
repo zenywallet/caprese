@@ -218,7 +218,12 @@ else:
     else:
       result = "@^[]"
 
-  proc toHex*[T](a: Array[T]): string = a.toBytes.toHex
+  proc toHex*[T](a: Array[T]): string =
+    when T is byte:
+      a.data.toHex(a.len)
+    else:
+      var b = a.toBytes
+      b.data.toHex(b.len)
 
   iterator items*[T](a: Array[T]): lent T =
     for i in 0..<a.len:
