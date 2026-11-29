@@ -337,3 +337,11 @@ else:
 
   template toOpenArray*[T](x: Array[T]): openArray[T] =
     x.data.toOpenArray(0, x.high)
+
+  proc join*(a: Array[string], sep: string = ""): string =
+    if a.len > 0:
+      result.add(a[0])
+      for i in 1..<a.len:
+        result.add(sep & a[i])
+    else:
+      result = ""
