@@ -10,7 +10,9 @@ when defined(ARRAY_USE_SEQ):
 
   template newArray*[T](a: var Array[T], len: Natural) = newSeq(a, len)
 
-  template newArrayUninitialized*[T](len: Natural): Array[T] = newSeqUninitialized[T](len)
+  template newArrayUninit*[T](len: Natural): Array[T] = newSeqUninit[T](len)
+
+  template newArrayUninitialized*[T](len: Natural): Array[T] = newSeqUninit[T](len)
 
   template newArrayOfCap*[T](len: Natural): Array[T] = newSeqOfCap[T](len)
 
@@ -140,15 +142,21 @@ else:
     a.len = len
     a.cap = len
 
-  proc newArrayUninitialized*[T](len: Natural): Array[T] =
+  proc newArrayUninit*[T](len: Natural): Array[T] =
     result.data = cast[typeof(result.data)](allocShared(sizeof(T) * len))
     result.len = len
     result.cap = len
 
-  proc newArrayUninitialized*[T](a: var Array[T], len: Natural): Array[T] =
+  proc newArrayUninit*[T](a: var Array[T], len: Natural): Array[T] =
     a.data = cast[typeof(a.data)](allocShared(sizeof(T) * len))
     a.len = len
     a.cap = len
+
+  template newArrayUninitialized*[T](len: Natural): Array[T] =
+    newArrayUninit[T](len)
+
+  template newArrayUninitialized*[T](a: var Array[T], len: Natural): Array[T] =
+    newArrayUninit[T](a, len)
 
   proc newArrayOfCap*[T](len: Natural): Array[T] =
     result.data = cast[typeof(result.data)](allocShared0(sizeof(T) * len))
