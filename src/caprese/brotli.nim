@@ -5,6 +5,7 @@ import os
 const brotliPath = currentSourcePath().parentDir() / "../brotli"
 
 {.passC: "-I\"" & brotliPath / "c/include" & "\"".}
+{.passC: "-I\"" & brotliPath / "c" & "\"".}
 {.passL: "-lm".}
 
 {.compile: brotliPath / "c/enc/backward_references.c".}
@@ -18,6 +19,7 @@ const brotliPath = currentSourcePath().parentDir() / "../brotli"
 {.compile: brotliPath / "c/enc/compress_fragment.c".}
 {.compile: brotliPath / "c/enc/compress_fragment_two_pass.c".}
 {.compile: brotliPath / "c/enc/dictionary_hash.c".}
+{.compile: brotliPath / "c/enc/enc_static_init.c".}
 {.compile: brotliPath / "c/enc/encode.c".}
 {.compile: brotliPath / "c/enc/encoder_dict.c".}
 {.compile: brotliPath / "c/enc/entropy_encode.c".}
@@ -28,7 +30,6 @@ const brotliPath = currentSourcePath().parentDir() / "../brotli"
 {.compile: brotliPath / "c/enc/metablock.c".}
 {.compile: brotliPath / "c/enc/static_dict.c".}
 {.compile: brotliPath / "c/enc/static_dict_lut.c".}
-{.compile: brotliPath / "c/enc/static_init.c".}
 {.compile: brotliPath / "c/enc/utf8_util.c".}
 
 {.compile: brotliPath / "c/common/constants.c".}
@@ -39,11 +40,11 @@ const brotliPath = currentSourcePath().parentDir() / "../brotli"
 {.compile: brotliPath / "c/common/transform.c".}
 
 {.compile: brotliPath / "c/dec/bit_reader.c".}
+{.compile: brotliPath / "c/dec/dec_static_init.c".}
 {.compile: brotliPath / "c/dec/decode.c".}
 {.compile: brotliPath / "c/dec/huffman.c".}
 {.compile: brotliPath / "c/dec/prefix.c".}
 {.compile: brotliPath / "c/dec/state.c".}
-{.compile: brotliPath / "c/dec/static_init.c".}
 
 type
   BrotliEncoderMode* = enum
